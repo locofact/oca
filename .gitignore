@@ -1,0 +1,8 @@
+/*
+!/.gitignore
+!/index.html
+!/logo-oca.svg
+!/logo-oca-white.svg
+!/img/
+/img/*
+!/img/card*.jpg
