@@ -109,8 +109,8 @@ textarea{min-height:76px;resize:vertical}
 // ===== 주문 서버 주소. 비어 있으면 연습용(시제품)으로 움직여요 =====
 // 실제 사이트(github.io)와 이 PC의 시험용 주소에서만 진짜 주문을 받아요. claude.ai 미리보기는 연습용이에요.
 const API=/\.github\.io$|^127\.0\.0\.1$/.test(location.hostname)?"https://script.google.com/macros/s/AKfycbyfrC2-a9Kikc767xxNEAKejAYC7-6y3qzL2oxmMBffjIN8yPSHM_C4xrnBIQaLOy6opw/exec":"";
-// 정식 오픈할 때 아래 줄을 const OPEN=true; 로 바꾸면 접수가 열려요. 시험하려면 주소 끝에 ?soon 을 붙여요.
-const OPEN=!/\.github\.io$/.test(location.hostname)&&!location.search.includes("soon");
+// 접수를 잠시 막으려면 아래 줄을 const OPEN=false; 로 바꿔요. 막힌 화면은 주소 끝에 ?soon 을 붙여 미리 볼 수 있어요.
+const OPEN=!location.search.includes("soon");
 // ===== 여기 숫자만 바꾸면 가격이 바뀝니다 =====
 const MARKUP=.10;       // 우리 수수료율: 업체 금액에 더하는 비율 (.10 = 10%, .20 = 20%)
 // 아래 금액은 업체에 주는 돈이에요. 고객 가격은 여기에 수수료율을 더해 자동으로 계산돼요.
@@ -185,10 +185,10 @@ home:()=>`<div class="hero"><div class="w"><h1>카시트 세탁,<br>오늘 맡�
 <section class="price"><div class="w"><h2>가격</h2><div class="pg">${GROUPS.map(g=>`<div><h3>${g}</h3><div class="pl">${ITEMS.filter(i=>i[3]===g).map(i=>`<div><span>${i[1].replace(/^(카시트|유모차) \((.*)\)$/,"$2")}</span><b>${won(i[2])}</b></div>`).join("")}</div></div>`).join("")}</div>
 <ul class="free"><li><b>무료</b> 방문 수거와 배송</li><li><b>무료</b> 구토·곰팡이 제거</li><li><b>무료</b> UV룸건조와 피톤치드소독</li><li><b>5천 원 할인</b> 2개 맡길 때</li><li><b>1만 원 할인</b> 3개 이상 맡길 때</li></ul></div></section>
 <section><div class="w n"><h2>자주 묻는 질문</h2><div style="margin-top:14px">
-<details><summary>우리 지역도 되나요?</summary><p>전국에서 접수를 받아요. 포항은 오천·문덕을 뺀 전 지역에서 바로 접수돼요. 담당 업체가 정해지지 않은 지역은 업체와 일정을 먼저 확인한 뒤 결제를 안내해요.</p></details>
+<details><summary>우리 지역도 되나요?</summary><p>전국에서 접수를 받아요. 포항은 오천·문덕을 뺀 전 지역에서 바로 접수돼요. 그 밖의 지역은 맡을 업체를 찾은 뒤 일정과 결제를 안내해요. 업체를 못 찾으면 접수가 취소될 수 있고, 그 전에는 결제하지 않아요.</p></details>
 <details><summary>소독 스프레이만 뿌리면 안 되나요?</summary><p>스프레이는 겉에만 닿아요. 카시트와 유모차는 대부분 땀을 잘 빨아들이는 직물이라 안쪽까지 때가 스며들어요. 커버를 벗겨 빨고 틀까지 씻어야 속에 밴 땀과 부스러기를 뺄 수 있어요.</p></details>
 <details><summary>집에서 세탁기로 빨아도 되나요?</summary><p>세탁기에 돌리면 원단이 상할 수 있어요. 직접 빨 때는 제품 설명서의 세탁 방법을 먼저 확인해 주세요.</p></details>
-<details><summary>얼마나 걸리나요?</summary><p>영업일 기준 3~4일이에요. 덜 마르면 꿉꿉한 냄새가 나기 쉬워서, 그늘에서 속까지 말린 뒤 가져다드려요.</p></details>
+<details><summary>얼마나 걸리나요?</summary><p>수거한 날부터 영업일 기준 3~4일이에요. 덜 마르면 꿉꿉한 냄새가 나기 쉬워서, 그늘에서 속까지 말린 뒤 가져다드려요.</p></details>
 <details><summary>추가 요금이 생길 수 있나요?</summary><p>구토나 곰팡이 제거는 추가 요금이 없어요. 접수한 품목과 실제 품목이 다르면 먼저 연락드려요.</p></details>
 <details><summary>맡긴 물건이 망가지면 어떻게 하나요?</summary><p>저희 잘못으로 망가지거나 잃어버리면 고쳐 드리거나 보상해요. <a href="#rules">취소·환불·보상 기준 보기</a></p></details></div></div></section>`,
 
@@ -214,7 +214,7 @@ book(){
  const has=payNow(b),near=ready(b),t=price(b),bar=`<div class="bar">${["품목","수거","확인·결제"].map((x,i)=>`<span class="${i<b.step?"on":""}">${x}</span>`).join("")}</div>`;
  let h;
  if(b.step===1) h=`<h2>무엇을 맡기시나요?</h2><label for="region">수거 지역</label><select id="region">${opts(REGIONS,b.region)}</select>
- <p class="s ${near?"mute":"red"}">${API&&near?"바로 접수할 수 있는 지역이에요. 결제는 일정이 정해지면 안내해요.":has?"바로 결제하고 접수할 수 있는 지역이에요."+(b.region===POHANG?" 오천·문덕은 일정 확인 후 결제를 안내해요.":""):"업체와 일정을 먼저 확인한 뒤 결제를 안내해요. 지금은 결제하지 않아요."}</p>
+ <p class="s ${near?"mute":"red"}">${API&&near?"바로 접수할 수 있는 지역이에요. 결제는 일정이 정해지면 안내해요.":has?"바로 결제하고 접수할 수 있는 지역이에요."+(b.region===POHANG?" 오천·문덕은 일정 확인 후 결제를 안내해요.":""):"맡을 업체를 찾는 데 시간이 걸릴 수 있고, 못 찾으면 접수가 취소될 수 있어요. 지금은 결제하지 않고, 업체와 일정이 정해지면 안내해요."}</p>
  <div class="lb">품목과 수량</div>${ITEMS.map(([k,n,p])=>`<div class="item"><div><b>${n}</b><div class="mute s">${won(p)}</div></div><div class="cnt"><button type="button" data-q="${k}" data-d="-1" aria-label="${n} 빼기">−</button><output>${b.items[k]||0}</output><button type="button" data-q="${k}" data-d="1" aria-label="${n} 더하기">+</button></div></div>`).join("")}
  <label class="ck"><input type="checkbox" id="heavy" ${b.heavy?"checked":""}><span>구토나 곰팡이 자국이 있어요 (제거 무료, 미리 알려 주시면 준비해 갈게요)</span></label>
  <label for="photo">사진 (선택, 3장까지)</label><input type="file" id="photo" accept="image/*" multiple>
@@ -228,7 +228,7 @@ book(){
  return `<section style="padding-top:28px"><div class="w n">${bar}${h}${b.step<3?`<div class="sum"><div class="tot" style="border:0;margin:0;padding:0!important"><span>예상 금액${off(b)?`<br><span class="s red">${count(b)}개 할인 −${won(off(b))}</span>`:""}</span><span class="num">${won(count(b)?t:0)}</span></div></div>`:""}<p class="err" id="err" role="alert"></p>
  <div class="acts">${b.step>1?`<button class="btn sub" type="button" id="back">이전</button>`:""}<button class="btn" type="button" id="next" style="flex:2">${b.step<3?"다음":has?"네이버페이로 결제하기":API?"접수하기":"접수하고 일정 확인받기"}</button></div>${b.step===3&&has?`<p class="s mute">시제품에서는 결제창이 열리지 않고 결제된 것으로 처리돼요.</p>`:""}</div></section>`},
 
-done:()=>done?`<section><div class="w n"><h2>${done.paid?"접수와 결제가 끝났어요":"접수했어요"}</h2><p>${done.paid?"담당 업체가 정해지면 알려드려요.":"업체와 일정을 확인한 뒤 결제를 안내해요."}</p><div class="sum"><div class="tot" style="border:0;margin:0;padding:0!important"><span>접수번호</span><span class="num">${esc(done.id)}</span></div></div>${sumHTML(done)}<div class="acts"><button class="btn sub" type="button" id="seen">진행 상황 보기</button><a class="btn" href="#home">처음으로</a></div></div></section>`:V.home(),
+done:()=>done?`<section><div class="w n"><h2>${done.paid?"접수와 결제가 끝났어요":"접수했어요"}</h2><p>${done.paid?"담당 업체가 정해지면 알려드려요.":ready(done)?"업체와 일정을 확인한 뒤 결제를 안내해요.":"맡을 업체를 찾아서 연락드려요. 못 찾으면 접수가 취소될 수 있고, 그때도 꼭 알려드려요."}</p><div class="sum"><div class="tot" style="border:0;margin:0;padding:0!important"><span>접수번호</span><span class="num">${esc(done.id)}</span></div></div>${sumHTML(done)}<div class="acts"><button class="btn sub" type="button" id="seen">진행 상황 보기</button><a class="btn" href="#home">처음으로</a></div></div></section>`:V.home(),
 
 track:()=>`<section><div class="w n"><h2>접수 조회</h2><label for="tid">접수번호</label><input id="tid" value="${esc(found?.id||"")}" placeholder="${API?"예: T1228-A1B2C3":"예: 예시-1002"}"><label for="tph">휴대폰 번호 뒤 4자리</label><input id="tph" inputmode="numeric" maxlength="4" value="${esc(found?.phone.slice(-4)||"")}" placeholder="예: 2222"><p class="err" id="err" role="alert"></p><button class="btn full" type="button" id="look">조회하기</button>
 ${found?(found.st<0?`<h3 style="margin-top:28px">취소된 접수예요</h3>`:`<ol class="tl">${ST.map((s,i)=>`<li class="${i<=found.st?"ok":""} ${i===found.st?"now":""}">${s}${i===1&&found.partner?` · ${esc(found.partner)}`:""}</li>`).join("")}</ol>`)+sumHTML(found)+(!API&&found.st>0&&!found.paid?`<button class="btn full" type="button" id="paynow">네이버페이로 결제하기 (시제품)</button>`:""):""}</div></section>`,
